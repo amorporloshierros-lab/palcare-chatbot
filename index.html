@@ -20,69 +20,60 @@
   --ease:            cubic-bezier(.2,.8,.2,1);
 }
 
-/* FAB */
-.chat-fab {
+/* FAB WRAPPER — área clickeable completa */
+.chat-fab-wrap {
   position: fixed;
   bottom: 28px; right: 28px;
-  width: 64px; height: 64px;
-  border-radius: 4px;
-  background: var(--brand-primary);
-  color: var(--white);
-  border: none; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 8px 32px rgba(26,60,107,.4);
-  z-index: 999; overflow: visible;
-  transition: transform .25s var(--ease), box-shadow .25s, background .25s;
-  animation: fabShimmer 2.4s 3.6s cubic-bezier(.4,0,.2,1) 3 both;
-}
-.chat-fab:hover {
-  transform: scale(1.08);
-  background: var(--brand-hover);
-  box-shadow: 0 14px 40px rgba(124,194,43,.45);
-}
-.chat-fab svg { width: 28px; height: 28px; position: relative; z-index: 2 }
-
-@keyframes fabShimmer {
-  0%,65%,100% { filter: brightness(1); box-shadow: 0 8px 32px rgba(26,60,107,.4) }
-  15% { filter: brightness(1.35); box-shadow: 0 0 24px 6px rgba(124,194,43,.6), 0 8px 32px rgba(26,60,107,.4) }
-  30% { filter: brightness(1.15); box-shadow: 0 0 12px 3px rgba(124,194,43,.3), 0 8px 32px rgba(26,60,107,.4) }
+  display: flex; align-items: center; gap: 12px;
+  z-index: 999; cursor: pointer;
+  flex-direction: row-reverse;
 }
 
-.fab-wave {
-  position: absolute; top: -20px; left: -16px;
-  font-size: 28px; line-height: 1;
-  transform-origin: bottom right;
-  transform: rotate(-28deg) scale(.6);
-  opacity: 0; pointer-events: none;
-  transition: opacity .3s ease-out, transform .35s cubic-bezier(.34,1.56,.64,1);
-}
-.chat-fab:hover .fab-wave { opacity: 1; transform: rotate(-25deg) scale(1); animation: fabWave .8s ease-in-out .2s infinite }
-@keyframes fabWave {
-  0%,100% { transform: rotate(-28deg) scale(1) }
-  25%  { transform: rotate(12deg) scale(1.05) }
-  50%  { transform: rotate(-15deg) scale(1) }
-  75%  { transform: rotate(8deg) scale(1.05) }
-}
-
+/* CARTEL siempre visible */
 .fab-sign {
-  position: absolute; right: calc(100% + 14px); top: 50%;
-  transform: translateY(-50%) translateX(18px) scale(.92);
-  transform-origin: right center;
   background: var(--white); color: var(--ink);
-  padding: 10px 16px 10px 12px; border-radius: 4px;
-  box-shadow: 0 14px 44px rgba(26,60,107,.2), 0 2px 6px rgba(26,60,107,.1);
-  font-size: 13.5px; font-weight: 500; white-space: nowrap;
-  display: flex; align-items: center; gap: 10px;
-  opacity: 0; pointer-events: none;
-  transition: opacity .3s ease-out, transform .4s cubic-bezier(.34,1.56,.64,1);
+  padding: 10px 16px 10px 14px; border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(26,60,107,.18), 0 2px 8px rgba(26,60,107,.1);
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px;
+  animation: signBounce 2.5s ease-in-out 1.2s infinite;
+  position: relative;
 }
 .fab-sign::after {
   content: ''; position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
   border-left: 8px solid var(--white);
-  border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent;
 }
-.fab-sign .hand { font-size: 18px; line-height: 1; display: inline-block }
-.chat-fab:hover .fab-sign { opacity: 1; transform: translateY(-50%) translateX(0) scale(1) }
+.fab-sign .hand { font-size: 17px; line-height: 1 }
+@keyframes signBounce {
+  0%,100%  { transform: translateX(0) }
+  30%      { transform: translateX(-5px) }
+  60%      { transform: translateX(-2px) }
+}
+
+/* BOTÓN icono */
+.chat-fab {
+  width: 60px; height: 60px;
+  border-radius: 16px;
+  background: var(--brand-primary);
+  color: var(--white);
+  border: none; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 28px rgba(26,60,107,.4);
+  transition: transform .2s, background .2s, box-shadow .2s;
+  animation: fabPulse 2.8s ease-in-out infinite;
+}
+.chat-fab-wrap:hover .chat-fab {
+  background: var(--brand-hover);
+  transform: scale(1.07);
+  box-shadow: 0 12px 36px rgba(124,194,43,.45);
+}
+.chat-fab svg { width: 26px; height: 26px }
+
+@keyframes fabPulse {
+  0%,100% { box-shadow: 0 8px 28px rgba(26,60,107,.4), 0 0 0 0 rgba(124,194,43,.5) }
+  50%     { box-shadow: 0 8px 28px rgba(26,60,107,.4), 0 0 0 10px rgba(124,194,43,0) }
+}
 
 /* WINDOW */
 .chat-window {
@@ -263,17 +254,18 @@ body {
      WIDGET PALBOT — PEGAR ANTES DEL </body> EN CUALQUIER SITIO
 ════════════════════════════════════════════════════════════ -->
 
-<button class="chat-fab" id="fab" onclick="ChatWidget.open()" aria-label="Hablar con Lucas">
-  <span class="fab-wave" aria-hidden="true">👋</span>
-  <span class="fab-sign" aria-hidden="true">
-    <span class="hand">🌿</span>
+<div class="chat-fab-wrap" id="fab-wrap" onclick="ChatWidget.open()" role="button" aria-label="Abrir chat con Lucas">
+  <button class="chat-fab" id="fab" tabindex="-1" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </button>
+  <div class="fab-sign">
+    <span class="hand">👋</span>
     <span>Hablá con Lucas</span>
-  </span>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-  </svg>
-</button>
+  </div>
+</div>
 
 <div class="chat-window" id="chat-widget">
   <div class="chat-header">
@@ -310,7 +302,7 @@ body {
 <script>
 const ChatWidget = (() => {
   const $chat     = document.getElementById('chat-widget');
-  const $fab      = document.getElementById('fab');
+  const $fab      = document.getElementById('fab-wrap');
   const $messages = document.getElementById('chat-messages');
   const $input    = document.getElementById('chat-input');
   const $send     = document.getElementById('chat-send');
