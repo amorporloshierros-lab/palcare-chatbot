@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PalCare Telehealth — PalBot</title>
+<title>PalCare Telehealth — Lucas</title>
 
 <style>
 :root {
@@ -255,7 +255,7 @@ body {
   </div>
   <p class="demo-tagline">Ecosistema de salud digital para personas que buscan<br>autonomía, seguridad y tranquilidad.</p>
   <div class="demo-arrow">
-    Hablá con PalBot →
+    Hablá con Lucas →
   </div>
 </div>
 
@@ -263,11 +263,11 @@ body {
      WIDGET PALBOT — PEGAR ANTES DEL </body> EN CUALQUIER SITIO
 ════════════════════════════════════════════════════════════ -->
 
-<button class="chat-fab" id="fab" onclick="ChatWidget.open()" aria-label="Hablar con PalBot">
+<button class="chat-fab" id="fab" onclick="ChatWidget.open()" aria-label="Hablar con Lucas">
   <span class="fab-wave" aria-hidden="true">👋</span>
   <span class="fab-sign" aria-hidden="true">
     <span class="hand">🌿</span>
-    <span>Hablá con PalBot</span>
+    <span>Hablá con Lucas</span>
   </span>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -281,7 +281,7 @@ body {
       <div class="chat-avatar-wrap">🤖</div>
       <div class="chat-header-text">
         <span class="brand">PalCare Telehealth</span>
-        <span class="agent">PalBot · Online</span>
+        <span class="agent">Lucas · Online</span>
       </div>
     </div>
     <button class="chat-close" onclick="ChatWidget.close()" aria-label="Cerrar">×</button>
@@ -371,7 +371,7 @@ const ChatWidget = (() => {
       await delay(600);
       hideTyping();
 
-      const greeting = data.greeting || '¡Hola! Soy PalBot 👋 ¿En qué puedo ayudarte hoy?';
+      const greeting = data.greeting || '¡Hola! Soy Lucas 👋 ¿En qué puedo ayudarte hoy?';
       addMessage('assistant', greeting);
       conversationHistory.push({ role: 'assistant', content: greeting });
       $input.focus();
@@ -380,7 +380,7 @@ const ChatWidget = (() => {
       hideTyping();
       console.error('session error:', err);
       sessionId = 'fallback-' + Date.now();
-      const fallback = '¡Hola! Soy PalBot 🌿 ¿En qué puedo ayudarte?';
+      const fallback = '¡Hola! Soy Lucas 🌿 ¿En qué puedo ayudarte?';
       addMessage('assistant', fallback);
       conversationHistory.push({ role: 'assistant', content: fallback });
     }
