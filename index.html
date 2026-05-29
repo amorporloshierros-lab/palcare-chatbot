@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PalCare Telehealth — PalBot</title>
+
+<style>
+:root {
+  --brand-primary:   #1A3C6B;
+  --brand-hover:     #2A5298;
+  --brand-header:    #0F2442;
+  --brand-accent:    #7CC22B;
+  --white:           #ffffff;
+  --bg:              #F7FAFC;
+  --ink:             #1A2333;
+  --ink2:            #4A5568;
+  --ink3:            #94A3B8;
+  --border:          #E2E8F0;
+  --ease:            cubic-bezier(.2,.8,.2,1);
+}
+
+/* FAB */
+.chat-fab {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  width: 64px; height: 64px;
+  border-radius: 4px;
+  background: var(--brand-primary);
+  color: var(--white);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 32px rgba(26,60,107,.4);
+  z-index: 999; overflow: visible;
+  transition: transform .25s var(--ease), box-shadow .25s, background .25s;
+  animation: fabShimmer 2.4s 3.6s cubic-bezier(.4,0,.2,1) 3 both;
+}
+.chat-fab:hover {
+  transform: scale(1.08);
+  background: var(--brand-hover);
+  box-shadow: 0 14px 40px rgba(124,194,43,.45);
+}
+.chat-fab svg { width: 28px; height: 28px; position: relative; z-index: 2 }
+
+@keyframes fabShimmer {
+  0%,65%,100% { filter: brightness(1); box-shadow: 0 8px 32px rgba(26,60,107,.4) }
+  15% { filter: brightness(1.35); box-shadow: 0 0 24px 6px rgba(124,194,43,.6), 0 8px 32px rgba(26,60,107,.4) }
+  30% { filter: brightness(1.15); box-shadow: 0 0 12px 3px rgba(124,194,43,.3), 0 8px 32px rgba(26,60,107,.4) }
+}
+
+.fab-wave {
+  position: absolute; top: -20px; left: -16px;
+  font-size: 28px; line-height: 1;
+  transform-origin: bottom right;
+  transform: rotate(-28deg) scale(.6);
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s ease-out, transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.chat-fab:hover .fab-wave { opacity: 1; transform: rotate(-25deg) scale(1); animation: fabWave .8s ease-in-out .2s infinite }
+@keyframes fabWave {
+  0%,100% { transform: rotate(-28deg) scale(1) }
+  25%  { transform: rotate(12deg) scale(1.05) }
+  50%  { transform: rotate(-15deg) scale(1) }
+  75%  { transform: rotate(8deg) scale(1.05) }
+}
+
+.fab-sign {
+  position: absolute; right: calc(100% + 14px); top: 50%;
+  transform: translateY(-50%) translateX(18px) scale(.92);
+  transform-origin: right center;
+  background: var(--white); color: var(--ink);
+  padding: 10px 16px 10px 12px; border-radius: 4px;
+  box-shadow: 0 14px 44px rgba(26,60,107,.2), 0 2px 6px rgba(26,60,107,.1);
+  font-size: 13.5px; font-weight: 500; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s ease-out, transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.fab-sign::after {
+  content: ''; position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
+  border-left: 8px solid var(--white);
+  border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+}
+.fab-sign .hand { font-size: 18px; line-height: 1; display: inline-block }
+.chat-fab:hover .fab-sign { opacity: 1; transform: translateY(-50%) translateX(0) scale(1) }
+
+/* WINDOW */
+.chat-window {
+  position: fixed; bottom: 28px; right: 28px;
+  width: min(420px, calc(100vw - 40px));
+  height: min(640px, calc(100vh - 60px));
+  background: var(--white); border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(26,60,107,.2);
+  display: none; flex-direction: column;
+  overflow: hidden; z-index: 1000;
+  border: 1px solid var(--border);
+}
+.chat-window.open { display: flex; animation: chatIn .3s var(--ease) }
+@keyframes chatIn {
+  from { opacity: 0; transform: translateY(20px) scale(.98) }
+  to   { opacity: 1; transform: translateY(0) scale(1) }
+}
+
+/* HEADER */
+.chat-header {
+  background: var(--brand-header); color: var(--white);
+  padding: 18px 20px;
+  display: flex; align-items: center; gap: 14px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.chat-header-logo { display: flex; align-items: center; gap: 12px; flex: 1 }
+.chat-avatar-wrap {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--brand-accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; flex-shrink: 0; position: relative;
+}
+.chat-avatar-wrap::after {
+  content: ''; position: absolute; bottom: 1px; right: 1px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: #4ADE80; border: 2px solid var(--brand-header);
+}
+.chat-header-text { display: flex; flex-direction: column; min-width: 0 }
+.chat-header-text .brand { font-size: 16px; font-weight: 700; color: var(--white) }
+.chat-header-text .agent {
+  font-size: 11px; color: rgba(255,255,255,.7); margin-top: 3px;
+  display: flex; align-items: center; gap: 6px;
+}
+.chat-header-text .agent::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: #4ADE80; box-shadow: 0 0 0 3px rgba(74,222,128,.22); flex-shrink: 0;
+}
+.chat-close {
+  background: transparent; border: none;
+  color: var(--white); opacity: .6;
+  cursor: pointer; font-size: 24px; padding: 4px 8px; transition: opacity .2s;
+}
+.chat-close:hover { opacity: 1 }
+
+/* MESSAGES */
+.chat-messages {
+  flex: 1; padding: 18px 16px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--bg); scroll-behavior: smooth;
+}
+.chat-messages::-webkit-scrollbar { width: 5px }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--ink3); border-radius: 3px }
+
+.msg {
+  max-width: 85%; padding: 11px 15px; border-radius: 10px;
+  font-size: 14px; line-height: 1.55; word-wrap: break-word;
+  animation: fadeIn .3s var(--ease);
+}
+@keyframes fadeIn { from { opacity:0; transform: translateY(6px) } to { opacity:1; transform: translateY(0) } }
+
+.msg.assistant {
+  background: var(--white); border: 1px solid var(--border);
+  border-top-left-radius: 3px; align-self: flex-start;
+  white-space: pre-wrap; color: var(--ink);
+}
+.msg.assistant strong { color: var(--brand-primary); font-weight: 600 }
+.msg.assistant a { color: var(--brand-accent); font-weight: 500; text-decoration: underline }
+.msg.user {
+  background: var(--brand-header); color: var(--white);
+  border-top-right-radius: 3px; align-self: flex-end;
+}
+
+/* TYPING */
+.typing {
+  align-self: flex-start; background: var(--white);
+  border: 1px solid var(--border); border-top-left-radius: 3px;
+  padding: 14px 18px; border-radius: 10px;
+  display: flex; gap: 5px;
+}
+.typing span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--brand-accent);
+  animation: bounce 1.4s infinite both;
+}
+.typing span:nth-child(1) { animation-delay: -.32s }
+.typing span:nth-child(2) { animation-delay: -.16s }
+@keyframes bounce {
+  0%,80%,100% { transform: scale(.5); opacity: .5 }
+  40% { transform: scale(1); opacity: 1 }
+}
+
+/* INPUT */
+.chat-input-wrap {
+  padding: 12px 14px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--white);
+}
+.chat-input { display: flex; gap: 10px; align-items: flex-end }
+.chat-input textarea {
+  flex: 1; border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 13px; font-family: inherit; font-size: 14px;
+  resize: none; min-height: 42px; max-height: 120px;
+  outline: none; line-height: 1.45;
+  background: var(--bg); color: var(--ink);
+  transition: border-color .2s;
+}
+.chat-input textarea:focus { border-color: var(--brand-accent); background: var(--white) }
+.chat-send {
+  background: var(--brand-header); color: var(--white);
+  border: none; width: 42px; height: 42px; border-radius: 50%;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background .2s, transform .2s; flex-shrink: 0;
+}
+.chat-send:hover:not(:disabled) { background: var(--brand-hover); transform: scale(1.05) }
+.chat-send:disabled { opacity: .4; cursor: not-allowed }
+.chat-footer {
+  text-align: center; font-size: 10px; color: var(--ink3);
+  padding: 8px 0 4px; letter-spacing: .08em; text-transform: uppercase;
+}
+.chat-footer span { color: var(--brand-accent); font-weight: 600 }
+
+/* DEMO PAGE */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #0F2442 0%, #1A3C6B 60%, #2A5298 100%);
+  margin: 0; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+}
+.demo-card {
+  background: white; border-radius: 20px;
+  padding: 48px 40px; max-width: 520px; width: calc(100% - 40px);
+  box-shadow: 0 24px 80px rgba(0,0,0,.25);
+  text-align: center;
+}
+.demo-logo { font-size: 2.5rem; font-weight: 800; margin-bottom: 4px }
+.demo-logo .pal { color: #1A3C6B }
+.demo-logo .care { color: #7CC22B }
+.demo-logo sub { font-size: .55rem; color: #94A3B8; letter-spacing: .15em; margin-left: 4px; font-weight: 400 }
+.demo-tagline { color: #718096; font-size: 1rem; margin-bottom: 2rem; line-height: 1.5 }
+.demo-arrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #EAF5D5; color: #5A9B1E;
+  padding: 10px 20px; border-radius: 999px;
+  font-size: .875rem; font-weight: 600;
+  animation: arrowPulse 2s ease-in-out infinite;
+}
+@keyframes arrowPulse {
+  0%,100% { transform: translateX(0) }
+  50% { transform: translateX(6px) }
+}
+</style>
+</head>
+<body>
+
+<!-- Demo page background (podés reemplazar esto con tu sitio) -->
+<div class="demo-card">
+  <div class="demo-logo">
+    <span class="pal">Pal</span><span class="care">Care</span><sub>TELEHEALTH</sub>
+  </div>
+  <p class="demo-tagline">Ecosistema de salud digital para personas que buscan<br>autonomía, seguridad y tranquilidad.</p>
+  <div class="demo-arrow">
+    Hablá con PalBot →
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     WIDGET PALBOT — PEGAR ANTES DEL </body> EN CUALQUIER SITIO
+════════════════════════════════════════════════════════════ -->
+
+<button class="chat-fab" id="fab" onclick="ChatWidget.open()" aria-label="Hablar con PalBot">
+  <span class="fab-wave" aria-hidden="true">👋</span>
+  <span class="fab-sign" aria-hidden="true">
+    <span class="hand">🌿</span>
+    <span>Hablá con PalBot</span>
+  </span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+</button>
+
+<div class="chat-window" id="chat-widget">
+  <div class="chat-header">
+    <div class="chat-header-logo">
+      <div class="chat-avatar-wrap">🤖</div>
+      <div class="chat-header-text">
+        <span class="brand">PalCare Telehealth</span>
+        <span class="agent">PalBot · Online</span>
+      </div>
+    </div>
+    <button class="chat-close" onclick="ChatWidget.close()" aria-label="Cerrar">×</button>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-input-wrap">
+    <div class="chat-input">
+      <textarea id="chat-input"
+        placeholder="Escribí tu mensaje…"
+        rows="1"
+        onkeydown="ChatWidget.onKey(event)"
+        oninput="ChatWidget.autoGrow(this)">
+      </textarea>
+      <button class="chat-send" id="chat-send" onclick="ChatWidget.send()" aria-label="Enviar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <div class="chat-footer">ASISTIDO POR <span>IA · CLAUDE</span></div>
+  </div>
+</div>
+
+<script>
+const ChatWidget = (() => {
+  const $chat     = document.getElementById('chat-widget');
+  const $fab      = document.getElementById('fab');
+  const $messages = document.getElementById('chat-messages');
+  const $input    = document.getElementById('chat-input');
+  const $send     = document.getElementById('chat-send');
+
+  let sessionId           = null;
+  let isBusy              = false;
+  let conversationHistory = []; // { role: 'user'|'assistant', content: string }[]
+
+  // ── Render helpers ──────────────────────────────────────
+  function formatMessage(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    let html = div.innerHTML;
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    return html;
+  }
+
+  function addMessage(role, text) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + role;
+    el.innerHTML = formatMessage(text);
+    $messages.appendChild(el);
+    $messages.scrollTop = $messages.scrollHeight;
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'typing';
+    el.id = 'typing-indicator';
+    el.innerHTML = '<span></span><span></span><span></span>';
+    $messages.appendChild(el);
+    $messages.scrollTop = $messages.scrollHeight;
+  }
+
+  function hideTyping() {
+    document.getElementById('typing-indicator')?.remove();
+  }
+
+  // ── Open ────────────────────────────────────────────────
+  async function open() {
+    $chat.classList.add('open');
+    $fab.style.display = 'none';
+
+    if (sessionId) return; // Already started
+
+    showTyping();
+    try {
+      const r = await fetch('/api/session/new', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ context: 'palcare-landing' })
+      });
+
+      const data = await r.json();
+      sessionId = data.session_id;
+
+      await delay(600);
+      hideTyping();
+
+      const greeting = data.greeting || '¡Hola! Soy PalBot 👋 ¿En qué puedo ayudarte hoy?';
+      addMessage('assistant', greeting);
+      conversationHistory.push({ role: 'assistant', content: greeting });
+      $input.focus();
+
+    } catch (err) {
+      hideTyping();
+      console.error('session error:', err);
+      sessionId = 'fallback-' + Date.now();
+      const fallback = '¡Hola! Soy PalBot 🌿 ¿En qué puedo ayudarte?';
+      addMessage('assistant', fallback);
+      conversationHistory.push({ role: 'assistant', content: fallback });
+    }
+  }
+
+  // ── Close ───────────────────────────────────────────────
+  function close() {
+    $chat.classList.remove('open');
+    $fab.style.display = 'flex';
+  }
+
+  // ── Send ────────────────────────────────────────────────
+  async function send() {
+    const text = $input.value.trim();
+    if (!text || isBusy || !sessionId) return;
+
+    isBusy = true;
+    $send.disabled = true;
+
+    addMessage('user', text);
+    conversationHistory.push({ role: 'user', content: text });
+    $input.value = '';
+    $input.style.height = 'auto';
+
+    showTyping();
+
+    try {
+      const r = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: sessionId,
+          message: text,
+          // Send history excluding the message we just added (server adds it)
+          history: conversationHistory.slice(0, -1)
+        })
+      });
+
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+
+      // Small human-like pause
+      const reply = data.reply || '¿Podés repetir eso?';
+      const readDelay = Math.min(2400, Math.max(600, reply.length * 22));
+      await delay(readDelay);
+
+      hideTyping();
+      addMessage('assistant', reply);
+      conversationHistory.push({ role: 'assistant', content: reply });
+
+    } catch (err) {
+      hideTyping();
+      console.error('chat error:', err);
+      const errMsg = '⚠️ Disculpá, tuve un inconveniente técnico. Intentá de nuevo o escribinos a info@palcarehealth.com';
+      addMessage('assistant', errMsg);
+      conversationHistory.push({ role: 'assistant', content: errMsg });
+    } finally {
+      isBusy = false;
+      $send.disabled = false;
+      $input.focus();
+    }
+  }
+
+  // ── Helpers ─────────────────────────────────────────────
+  function onKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  }
+
+  function autoGrow(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  return { open, close, send, onKey, autoGrow };
+})();
+
+// Auto-open after 3s on first visit (opcional — comentar si no querés)
+// setTimeout(() => ChatWidget.open(), 3000);
+</script>
+
+</body>
+</html>
